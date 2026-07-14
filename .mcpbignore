@@ -1,0 +1,17 @@
+.git/
+.github/
+docs/
+src/
+scripts/
+*.md
+!README.md
+tsconfig.json
+test-*.mjs
+*.log
+.DS_Store
+node_modules/.cache/
+node_modules/**/*.md
+node_modules/**/*.map
+node_modules/**/test/
+node_modules/**/tests/
+node_modules/**/.github/

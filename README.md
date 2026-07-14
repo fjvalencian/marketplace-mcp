@@ -1,8 +1,18 @@
-# Facebook Marketplace MCP Server
+<div align="center">
 
-Servidor **MCP** (Model Context Protocol) que permite buscar en **Facebook Marketplace** desde Claude (Claude Code o Claude Desktop), hablando directamente con la API interna de Facebook. No abre un navegador: reutiliza tu sesión de Facebook ya iniciada en Chrome.
+# 🛒 Facebook Marketplace MCP
 
-> Fork mejorado de [`jdcodes1/facebook-marketplace-mcp`](https://github.com/jdcodes1/facebook-marketplace-mcp). Ver [Novedades de este fork](#-novedades-de-este-fork).
+Busca en **Facebook Marketplace** directamente desde Claude (Claude Code o Claude Desktop).
+Sin navegador: reutiliza tu sesión de Facebook ya iniciada en Chrome.
+
+[English](README.en.md) · **Español** · [Português](README.pt.md)
+
+<br/>
+
+[![Instalar en Claude Desktop](https://img.shields.io/badge/⬇%20Instalar%20en-Claude%20Desktop-D97757?style=for-the-badge&logo=anthropic&logoColor=white)](https://github.com/fjvalencian/marketplace-mcp/releases/latest/download/facebook-marketplace-mcp.mcpb)
+[![Añadir a Claude Code](https://img.shields.io/badge/+%20Añadir%20a-Claude%20Code-2D2A26?style=for-the-badge&logo=anthropic&logoColor=white)](#-instalar-en-claude-code)
+
+</div>
 
 ---
 
@@ -35,7 +45,29 @@ Es la misma idea que [pypush](https://github.com/JJTech0130/pypush) para iMessag
 
 - **macOS** (la extracción de cookies usa el Llavero de Apple).
 - **Google Chrome** con una sesión de Facebook **iniciada** (idealmente una cuenta secundaria).
-- **Node.js 20 o superior.** Verifica con `node --version`. Si no lo tienes, instálalo desde [nodejs.org](https://nodejs.org/) o con `brew install node`.
+- Para el método manual: **Node.js 20 o superior** (`node --version`). Instálalo desde [nodejs.org](https://nodejs.org/) o con `brew install node`. _(La extensión `.mcpb` de Claude Desktop no necesita que instales Node.)_
+
+---
+
+## ⚡ Instalación rápida
+
+### 🖥️ Claude Desktop — un clic
+
+1. **[⬇ Descarga la extensión `.mcpb`](https://github.com/fjvalencian/marketplace-mcp/releases/latest/download/facebook-marketplace-mcp.mcpb)** (botón de arriba).
+2. **Doble clic** en el archivo descargado (o arrástralo a Claude Desktop → menú ☰ → **Settings → Extensions**).
+3. Revisa los detalles y pulsa **Install**. Ajusta si quieres el perfil de Chrome y el límite de solicitudes.
+4. ¡Listo! Pídele a Claude que busque algo en Marketplace.
+
+> La extensión precompilada es para **macOS con chip Apple Silicon (M1/M2/M3…)**. Si tienes un Mac Intel, usa el [método manual](#-instalar-en-claude-code) (`npm run build` recompila el binario para tu equipo).
+
+### 💻 Claude Code — un comando
+
+```bash
+git clone https://github.com/fjvalencian/marketplace-mcp.git && cd marketplace-mcp && npm install && npm run build
+claude mcp add facebook-marketplace --scope user -- node "$(pwd)/dist/index.js"
+```
+
+Detalle paso a paso más abajo. 👇
 
 ---
 
@@ -59,30 +91,22 @@ npm run build
 Si todo salió bien, se creó una carpeta `dist/` con el servidor compilado.
 
 ### 3) Averigua la ruta completa del proyecto
-Ejecuta:
-
-```bash
-pwd
-```
-
-Copia lo que aparece (por ejemplo `/Users/tunombre/marketplace-mcp`). La ruta al servidor será eso **+ `/dist/index.js`**. La necesitarás en el paso siguiente.
+Ejecuta `pwd` y copia lo que aparece (por ejemplo `/Users/tunombre/marketplace-mcp`). La ruta al servidor será eso **+ `/dist/index.js`**.
 
 ### 4) Inicia sesión en Facebook (cuenta secundaria) en Chrome
 Abre **Google Chrome** e inicia sesión en la cuenta de Facebook que vas a usar. Déjala con sesión abierta.
 
 ### 5) Conéctalo a Claude
-Elige tu caso: **Claude Code** o **Claude Desktop** (más abajo). Reinicia la app después de configurar.
+Sigue **[Instalar en Claude Code](#-instalar-en-claude-code)** o **[Instalar en Claude Desktop](#-instalar-en-claude-desktop)**. Reinicia la app después.
 
 ### 6) Pruébalo
-Escríbele a Claude algo como:
-
-> Busca un "BMW E30" en Santiago de Chile, entre 2 y 8 millones de pesos, ordenado por precio.
+Escríbele a Claude: *"Busca un BMW E30 en Santiago de Chile, entre 2 y 8 millones, ordenado por precio."*
 
 La **primera vez**, macOS mostrará una ventana pidiendo tu contraseña para acceder al Llavero ("Chrome Safe Storage"). Escríbela y dale **Permitir siempre**. ¡Listo!
 
 ---
 
-## 🔌 Conectar con Claude Code
+## 💻 Instalar en Claude Code
 
 Ejecuta esto reemplazando la ruta por la tuya (paso 3):
 
@@ -100,21 +124,19 @@ Debe aparecer `facebook-marketplace ... ✔ Connected`. Reinicia Claude Code par
 
 ---
 
-## 🖥️ Conectar con Claude Desktop
+## 🖥️ Instalar en Claude Desktop
 
+### Opción A — Extensión `.mcpb` (recomendada, un clic)
+Ver [Instalación rápida](#️-claude-desktop--un-clic) arriba.
+
+### Opción B — Configuración manual
 1. Abre (o crea) el archivo de configuración de Claude Desktop en macOS:
 
-   ```
-   ~/Library/Application Support/Claude/claude_desktop_config.json
-   ```
-
-   Truco: en la Terminal puedes abrirlo con
    ```bash
    open -e ~/Library/Application\ Support/Claude/claude_desktop_config.json
    ```
-   (Si el archivo no existe, créalo con ese mismo nombre y contenido.)
 
-2. Pega esta configuración (reemplaza la **ruta** por la tuya del paso 3). Si ya tienes otros servidores en `mcpServers`, solo agrega el bloque `"facebook-marketplace"`:
+2. Agrega el bloque `"facebook-marketplace"` (reemplaza la **ruta** por la tuya del paso 3):
 
    ```json
    {
@@ -122,17 +144,40 @@ Debe aparecer `facebook-marketplace ... ✔ Connected`. Reinicia Claude Code par
        "facebook-marketplace": {
          "command": "node",
          "args": ["/RUTA/COMPLETA/marketplace-mcp/dist/index.js"],
-         "env": {
-           "CHROME_PROFILE": "Default"
-         }
+         "env": { "CHROME_PROFILE": "Default" }
        }
      }
    }
    ```
 
-3. Guarda el archivo y **cierra y vuelve a abrir Claude Desktop** por completo. El servidor aparecerá en el ícono de herramientas (🔌) del chat.
+3. Guarda y **cierra y vuelve a abrir Claude Desktop** por completo.
 
-> 💡 Si usas una cuenta secundaria en otro perfil de Chrome, cambia `"Default"` por el nombre de la carpeta de ese perfil (ver [Perfiles de Chrome](#perfiles-de-chrome)).
+---
+
+## 🔁 Rutinas y búsquedas rápidas
+
+¿Quieres un "botón" que abra Claude Desktop y lance una búsqueda al instante? Usa los enlaces `claude://`. Al hacer clic, se abre Claude Desktop con el mensaje ya escrito (necesitas la extensión instalada).
+
+> 📌 Reemplaza el prompt por lo que busques. Ejemplos listos (haz clic):
+
+- 🚗 [Buscar BMW E30 en Santiago (2–8M, por precio)](claude://claude.ai/new?q=Busca%20un%20BMW%20E30%20en%20Santiago%20de%20Chile%20entre%202.000.000%20y%208.000.000%20CLP%2C%20ordenado%20por%20precio%2C%20usando%20facebook-marketplace)
+- 🚙 [Buscar Golf GTI en Providencia (últimos 7 días)](claude://claude.ai/new?q=Busca%20un%20Volkswagen%20Golf%20GTI%20en%20Providencia%2C%20Chile%2C%20publicados%20en%20los%20%C3%BAltimos%207%20d%C3%ADas%2C%20usando%20facebook-marketplace)
+
+Para crear tu propio botón, arma un enlace así (codifica el texto para URL):
+
+```
+claude://claude.ai/new?q=TU_BUSQUEDA_AQUI
+```
+
+### Convertirlo en una rutina recurrente (que corra sola)
+
+No existe un enlace que **cree** la rutina automáticamente, pero configurarla toma 30 segundos:
+
+1. En **Claude Desktop** abre la barra lateral → **Routines** → **New routine**.
+2. Pega un prompt como: *"Revisa facebook-marketplace por BMW E30 nuevos en Santiago bajo 8 millones y resúmelos."*
+3. Elige la frecuencia (diaria, semanal…) y guarda.
+
+> 💡 Alternativa dentro del propio MCP: usa `monitor_search` para guardar una búsqueda y `check_monitors` para ver solo lo nuevo desde la última vez. Perfecto para combinar con una rutina.
 
 ---
 
@@ -193,6 +238,22 @@ Si tu cuenta secundaria está en otro perfil de Chrome, indica su carpeta en `CH
 
 ---
 
+## 📦 Generar tu propia extensión `.mcpb`
+
+Si modificas el código o usas un Mac Intel, regenera el bundle:
+
+```bash
+npm install
+npm run build
+npm prune --omit=dev          # deja solo dependencias de producción (bundle liviano)
+npx @anthropic-ai/mcpb pack   # genera facebook-marketplace-mcp.mcpb
+npm install                   # restaura dependencias para futuros builds
+```
+
+Luego instala el `.mcpb` en Claude Desktop con doble clic.
+
+---
+
 ## 🔄 Cuando Facebook cambia sus `doc_id`
 
 Facebook rota sus identificadores de consulta (`doc_id`) en cada despliegue. Si las búsquedas dejan de funcionar de golpe, recaptúralos:
@@ -217,24 +278,20 @@ Esto abre un navegador, navega por Marketplace y captura los IDs actuales. Actua
 
 ---
 
-## ✨ Novedades de este fork
+## ✨ Características
 
-Mejoras respecto al proyecto original, todas verificadas con búsquedas reales:
+Funcionalidades del servidor, todas verificadas con búsquedas reales:
 
-- **🐛 Reintento de sesión arreglado.** Antes, la primera búsqueda tras expirar la sesión siempre fallaba (el código limpiaba la sesión pero no reintentaba). Ahora reinicializa y reintenta automáticamente.
-- **💰 Filtro de precio correcto y configurable.** El factor de conversión de precios ahora es explícito y verificado para pesos chilenos (`price_scale`, por defecto 100).
+- **🔄 Reintento de sesión automático.** Si la sesión expira (401/403 o token rotado), el servidor reinicializa y reintenta la búsqueda de forma transparente.
+- **💰 Filtro de precio configurable.** El factor de conversión de precios es explícito y está verificado para pesos chilenos (`price_scale`, por defecto 100).
 - **📄 Paginación.** `search_listings` acepta un `cursor` y devuelve el cursor de la página siguiente.
-- **🔎 Filtros y orden nuevos.** `condition`, `days_since_listed` y `sort_by` (por precio o fecha).
-- **🧾 Resultados más ricos.** Ahora incluye fecha de publicación, foto, `id` para usar en `get_listing`, y marca los precios claramente falsos con ⚠️.
+- **🔎 Filtros y orden.** `condition`, `days_since_listed` y `sort_by` (por precio o fecha).
+- **🧾 Resultados ricos.** Incluye fecha de publicación, foto, `id` para usar en `get_listing`, y marca los precios claramente falsos con ⚠️.
 - **🚦 Rate limit configurable** por `FB_MAX_RPM`.
-- **🛡️ Manejo de errores más honesto.** Distingue "sesión expirada" de otros errores en lugar de fallar en silencio.
+- **🛡️ Manejo de errores claro.** Distingue "sesión expirada" de otros errores en lugar de fallar en silencio.
 
 ---
 
-## 🙏 Créditos
-
-Basado en el excelente trabajo original de [**jdcodes1**](https://github.com/jdcodes1/facebook-marketplace-mcp). Este fork añade correcciones, filtros y documentación en español.
-
 ## 📄 Licencia
 
-Uso educativo y personal. Respeta los Términos de Servicio de Facebook y las leyes aplicables. El autor y los contribuyentes no se hacen responsables del uso indebido ni de bloqueos de cuenta.
+Uso educativo y personal. Respeta los Términos de Servicio de Facebook y las leyes aplicables. Los autores y contribuyentes no se hacen responsables del uso indebido ni de bloqueos de cuenta.

@@ -1,0 +1,60 @@
+{
+  "manifest_version": "0.1",
+  "name": "facebook-marketplace",
+  "display_name": "Facebook Marketplace",
+  "version": "1.0.0",
+  "description": "Busca en Facebook Marketplace desde Claude usando tu sesión de Chrome.",
+  "long_description": "Servidor MCP que busca publicaciones en Facebook Marketplace hablando directamente con la API interna de Facebook, reutilizando tu sesión de Chrome (solo macOS). Incluye filtros por precio, condición y antigüedad, orden, paginación y monitores de búsqueda. Solo lectura.",
+  "author": {
+    "name": "Fran Valencia",
+    "email": "fjvalencian@gmail.com",
+    "url": "https://github.com/fjvalencian"
+  },
+  "homepage": "https://github.com/fjvalencian/marketplace-mcp",
+  "documentation": "https://github.com/fjvalencian/marketplace-mcp#readme",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": {
+        "CHROME_PROFILE": "${user_config.chrome_profile}",
+        "FB_MAX_RPM": "${user_config.fb_max_rpm}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "search_listings", "description": "Busca publicaciones por texto, ubicación y filtros" },
+    { "name": "get_listing", "description": "Detalle completo de una publicación" },
+    { "name": "search_location", "description": "Convierte una ciudad/comuna en coordenadas" },
+    { "name": "monitor_search", "description": "Guarda una búsqueda como monitor" },
+    { "name": "check_monitors", "description": "Revisa monitores por publicaciones nuevas" },
+    { "name": "list_monitors", "description": "Lista los monitores guardados" },
+    { "name": "delete_monitor", "description": "Elimina un monitor" }
+  ],
+  "user_config": {
+    "chrome_profile": {
+      "type": "string",
+      "title": "Perfil de Chrome",
+      "description": "Carpeta del perfil de Chrome del que se leen las cookies de Facebook (usa una cuenta secundaria). El primero es 'Default'; los siguientes 'Profile 1', 'Profile 2', etc.",
+      "default": "Default",
+      "required": false
+    },
+    "fb_max_rpm": {
+      "type": "number",
+      "title": "Máximo de solicitudes por minuto",
+      "description": "Límite de solicitudes por minuto a Facebook. Súbelo con cuidado: más solicitudes = más riesgo de CAPTCHA o bloqueo.",
+      "default": 3,
+      "min": 1,
+      "max": 30,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin"],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}

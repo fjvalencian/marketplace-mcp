@@ -156,10 +156,9 @@ export class FacebookClient {
 
   /**
    * Perform a GraphQL request. If Facebook rejects the session (401/403 or a
-   * response that indicates an expired token), the session is cleared and the
-   * request is retried once with a fresh session. The original code cleared the
-   * session but never actually retried, so the first call after expiry always
-   * failed and the user had to re-run it manually.
+   * response body that indicates an expired token), the session is cleared and
+   * the request is retried once with a fresh session, so a call that lands right
+   * as the auth token rotates recovers automatically instead of erroring out.
    */
   private async graphqlRequest(
     docId: string,
