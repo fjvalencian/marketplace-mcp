@@ -171,9 +171,14 @@ export function createSearchHandler(client: FacebookClient) {
           const flag = isSuspiciousPrice(l.priceAmount)
             ? " ⚠️ precio dudoso"
             : "";
+          const status = l.isSold
+            ? " 🚫 VENDIDO"
+            : l.isPending
+              ? " ⏳ PENDING"
+              : "";
           const date = formatDate(l.postedDate);
           const lines = [
-            `${i + 1}. **${l.title}** — ${l.price}${flag}${l.isPending ? " ⏳ PENDING" : ""}`,
+            `${i + 1}. **${l.title}** — ${l.price}${flag}${status}`,
             `   📍 ${l.location} | 👤 ${l.sellerName}${date ? ` | 🗓️ ${date}` : ""}`,
             `   🔗 ${l.url}`,
           ];

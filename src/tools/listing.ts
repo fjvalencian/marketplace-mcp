@@ -40,11 +40,17 @@ export function createListingHandler(client: FacebookClient) {
         content: [{ type: "text" as const, text: parts }],
       };
     } catch (error) {
+      // Always surface the direct link so the user can open the listing even
+      // when the API can't return its details.
+      const url = `https://www.facebook.com/marketplace/item/${args.listing_id}/`;
       return {
         content: [
           {
             type: "text" as const,
-            text: `Error fetching listing: ${error instanceof Error ? error.message : String(error)}`,
+            text:
+              `No pude obtener el detalle completo de este aviso.\n` +
+              `${error instanceof Error ? error.message : String(error)}\n\n` +
+              `🔗 ${url}`,
           },
         ],
         isError: true,

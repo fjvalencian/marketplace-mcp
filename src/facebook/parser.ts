@@ -23,26 +23,25 @@ export function parseSearchResponse(data: unknown): SearchResult {
         const listing = edge?.node?.listing;
         if (!listing) return null;
 
-        const rawAmount =
-          listing.listing_price?.amount ??
-          listing.listing_price?.amount_with_offset_in_currency ??
-          null;
-        const priceAmount =
-          rawAmount != null && `${rawAmount}`.trim() !== ""
-            ? Number(`${rawAmount}`.replace(/[^0-9.-]/g, ""))
-            : null;
+        // Facebook's `amount` field is in USD cents regardless of the listing's
+        // real currency, so different CLP listings all share the same `amount`.
+        // Derive the numeric price from `formatted_amount` (the localized string,
+        // e.g. "$5.000.000" CLP) by keeping its digits. This is what sort_by and
+        // the fake-price heuristic rely on. (Currencies with decimals would need
+        // decimal handling, but Marketplace prices are whole numbers in practice.)
+        const formatted = listing.listing_price?.formatted_amount ?? "";
+        const priceDigits = formatted.replace(/[^\d]/g, "");
+        // Keep 0 as a real value (a $0 listing is a fake-price signal, not
+        // "unknown"); only a fully empty string means the price is unknown.
+        const priceAmount = priceDigits === "" ? null : Number(priceDigits);
 
         return {
           id: listing.id ?? "",
           title: listing.marketplace_listing_title ?? "",
-          price:
-            listing.listing_price?.formatted_amount ??
-            listing.listing_price?.amount ??
-            "N/A",
-          priceAmount: Number.isFinite(priceAmount as number)
-            ? (priceAmount as number)
-            : null,
+          price: formatted || "N/A",
+          priceAmount,
           currency: listing.listing_price?.currency ?? "",
+          isSold: listing.is_sold ?? false,
           location:
             listing.location?.reverse_geocode?.city_page?.display_name ??
             listing.location?.reverse_geocode?.city ??
@@ -82,6 +81,7 @@ export function parseListingDetailFromPage(
     price: "",
     priceAmount: null,
     currency: "",
+    isSold: false,
     location: "",
     imageUrl: "",
     images: [],

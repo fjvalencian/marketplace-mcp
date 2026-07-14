@@ -204,7 +204,7 @@ Search listings by text, location, and filters.
 > 💰 **About prices:** write `min_price`/`max_price` in the normal unit of the currency (e.g. `2000000` for 2 million pesos). The server does the conversion Facebook expects internally. Many sellers set fake prices ($0, $123, $12,345,678); those are flagged with **⚠️ questionable price**.
 
 ### `get_listing`
-Returns the full details of a listing. Parameter: `listing_id` (string).
+Returns data for a listing by its `listing_id`. Note: Facebook does not expose a listing's full description over the API without a browser, so this tool may return just the direct link to open it. Search already provides title, price, location, seller, and photo.
 
 ### `search_location`
 Converts a city/town name into coordinates to use with `search_listings`. Parameter: `query` (e.g. `"Santiago, Chile"`, `"Providencia"`).

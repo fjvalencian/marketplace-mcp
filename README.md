@@ -204,7 +204,7 @@ Busca publicaciones por texto, ubicación y filtros.
 > 💰 **Sobre los precios:** escribe `min_price`/`max_price` en la unidad normal de la moneda (ej. `2000000` para 2 millones de pesos). El servidor hace la conversión que Facebook espera internamente. Muchos vendedores ponen precios falsos ($0, $123, $12.345.678); esos aparecen marcados con **⚠️ precio dudoso**.
 
 ### `get_listing`
-Devuelve el detalle completo de una publicación. Parámetro: `listing_id` (string).
+Devuelve datos de una publicación por su `listing_id`. Nota: Facebook no expone la descripción completa de un aviso vía API sin navegador, así que esta herramienta puede devolver solo el enlace directo para abrirlo. La búsqueda ya entrega título, precio, ubicación, vendedor y foto.
 
 ### `search_location`
 Convierte el nombre de una ciudad/comuna en coordenadas para usar en `search_listings`. Parámetro: `query` (ej: `"Santiago, Chile"`, `"Providencia"`).

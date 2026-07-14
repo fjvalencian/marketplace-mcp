@@ -2,7 +2,7 @@
   "manifest_version": "0.1",
   "name": "facebook-marketplace",
   "display_name": "Facebook Marketplace",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Busca en Facebook Marketplace desde Claude usando tu sesión de Chrome.",
   "long_description": "Servidor MCP que busca publicaciones en Facebook Marketplace hablando directamente con la API interna de Facebook, reutilizando tu sesión de Chrome (solo macOS). Incluye filtros por precio, condición y antigüedad, orden, paginación y monitores de búsqueda. Solo lectura.",
   "author": {

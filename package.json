@@ -1,6 +1,6 @@
 {
   "name": "facebook-marketplace-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP server for Facebook Marketplace — direct GraphQL API access",
   "type": "module",
   "main": "dist/index.js",

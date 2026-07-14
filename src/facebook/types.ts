@@ -22,9 +22,12 @@ export interface MarketplaceListing {
   id: string;
   title: string;
   price: string;
-  /** Numeric price in the listing's currency minor-agnostic unit, or null if unknown. */
+  /** Numeric price in the listing's LOCAL currency (e.g. CLP), parsed from the
+   * formatted price string. null if unknown. NOT Facebook's `amount` field,
+   * which is USD cents. */
   priceAmount: number | null;
   currency: string;
+  isSold: boolean;
   location: string;
   imageUrl: string;
   sellerName: string;

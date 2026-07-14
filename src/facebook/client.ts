@@ -273,20 +273,24 @@ export class FacebookClient {
   }
 
   async getListingDetail(listingId: string): Promise<MarketplaceListingDetail> {
-    // If we have a doc_id for listing detail, use GraphQL
+    const url = `https://www.facebook.com/marketplace/item/${listingId}/`;
+
+    // If a listing-detail doc_id is configured, use the GraphQL endpoint.
     if (LISTING_DETAIL_DOC_ID) {
       const data = await this.graphqlRequest(LISTING_DETAIL_DOC_ID, {
         targetId: listingId,
       });
-      // Parse response (would need a dedicated parser)
       return data as MarketplaceListingDetail;
     }
 
-    // Fallback: fetch the listing page directly and parse embedded data
+    // Fallback: try to fetch the listing page and parse embedded data. Facebook
+    // usually rejects direct item-page requests that don't come from a real
+    // browser (HTTP 400) and returns no listing data, so this frequently can't
+    // recover the description. When it can't, fail loudly with the link rather
+    // than returning an empty/garbage object.
     const session = await this.ensureSession();
     await this.rateLimiter.wait();
 
-    const url = `https://www.facebook.com/marketplace/item/${listingId}/`;
     const res = await fetch(url, {
       headers: {
         ...BROWSER_HEADERS,
@@ -297,12 +301,15 @@ export class FacebookClient {
       redirect: "follow",
     });
 
-    if (!res.ok) {
-      throw new Error(`Failed to fetch listing ${listingId}: ${res.status}`);
+    if (res.ok) {
+      const detail = parseListingDetailFromPage(await res.text(), listingId);
+      if (detail.title || detail.description) return detail;
     }
 
-    const html = await res.text();
-    return parseListingDetailFromPage(html, listingId);
+    throw new Error(
+      `Facebook does not expose this listing's full details over the API without ` +
+        `a browser (HTTP ${res.status}). Open it directly: ${url}`
+    );
   }
 
   async searchLocation(
