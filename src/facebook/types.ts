@@ -22,6 +22,9 @@ export interface MarketplaceListing {
   id: string;
   title: string;
   price: string;
+  /** Numeric price in the listing's currency minor-agnostic unit, or null if unknown. */
+  priceAmount: number | null;
+  currency: string;
   location: string;
   imageUrl: string;
   sellerName: string;
@@ -40,6 +43,10 @@ export interface MarketplaceListingDetail extends MarketplaceListing {
   };
 }
 
+export type SortBy = "best_match" | "price_asc" | "price_desc" | "date_desc";
+
+export type ItemCondition = "new" | "used_like_new" | "used_good" | "used_fair";
+
 export interface SearchParams {
   query: string;
   latitude: number;
@@ -48,6 +55,15 @@ export interface SearchParams {
   minPrice?: number;
   maxPrice?: number;
   category?: string;
+  /** Multiplier applied to price filters. Facebook uses a 2-decimal minor unit
+   * for all currencies (incl. CLP/JPY), so this defaults to 100. */
+  priceScale?: number;
+  /** Restrict to items listed within the last N days. */
+  daysSinceListed?: number;
+  /** Item condition filter (server-side). */
+  condition?: ItemCondition[];
+  /** Client-side ordering applied to the returned page. */
+  sortBy?: SortBy;
   limit: number;
   cursor?: string;
 }

@@ -23,6 +23,15 @@ export function parseSearchResponse(data: unknown): SearchResult {
         const listing = edge?.node?.listing;
         if (!listing) return null;
 
+        const rawAmount =
+          listing.listing_price?.amount ??
+          listing.listing_price?.amount_with_offset_in_currency ??
+          null;
+        const priceAmount =
+          rawAmount != null && `${rawAmount}`.trim() !== ""
+            ? Number(`${rawAmount}`.replace(/[^0-9.-]/g, ""))
+            : null;
+
         return {
           id: listing.id ?? "",
           title: listing.marketplace_listing_title ?? "",
@@ -30,6 +39,10 @@ export function parseSearchResponse(data: unknown): SearchResult {
             listing.listing_price?.formatted_amount ??
             listing.listing_price?.amount ??
             "N/A",
+          priceAmount: Number.isFinite(priceAmount as number)
+            ? (priceAmount as number)
+            : null,
+          currency: listing.listing_price?.currency ?? "",
           location:
             listing.location?.reverse_geocode?.city_page?.display_name ??
             listing.location?.reverse_geocode?.city ??
@@ -67,6 +80,8 @@ export function parseListingDetailFromPage(
     title: "",
     description: "",
     price: "",
+    priceAmount: null,
+    currency: "",
     location: "",
     imageUrl: "",
     images: [],

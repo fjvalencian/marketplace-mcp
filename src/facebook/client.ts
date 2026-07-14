@@ -38,6 +38,14 @@ const BROWSER_HEADERS: Record<string, string> = {
   "Upgrade-Insecure-Requests": "1",
 };
 
+/** Thrown when Facebook rejects the current session so callers can retry once. */
+class SessionExpiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SessionExpiredError";
+  }
+}
+
 export class FacebookClient {
   private session: FacebookSession | null = null;
   private rateLimiter: RateLimiter;
@@ -146,7 +154,30 @@ export class FacebookClient {
     return { fbDtsg, lsd, jazoest, clientRevision };
   }
 
+  /**
+   * Perform a GraphQL request. If Facebook rejects the session (401/403 or a
+   * response that indicates an expired token), the session is cleared and the
+   * request is retried once with a fresh session. The original code cleared the
+   * session but never actually retried, so the first call after expiry always
+   * failed and the user had to re-run it manually.
+   */
   private async graphqlRequest(
+    docId: string,
+    variables: Record<string, unknown>
+  ): Promise<unknown> {
+    try {
+      return await this.doGraphqlRequest(docId, variables);
+    } catch (err) {
+      if (err instanceof SessionExpiredError) {
+        // Force a fresh session and retry exactly once.
+        this.session = null;
+        return await this.doGraphqlRequest(docId, variables);
+      }
+      throw err;
+    }
+  }
+
+  private async doGraphqlRequest(
     docId: string,
     variables: Record<string, unknown>
   ): Promise<unknown> {
@@ -184,9 +215,9 @@ export class FacebookClient {
     });
 
     if (res.status === 401 || res.status === 403) {
-      // Session expired — clear and retry once
-      this.session = null;
-      throw new Error("Session expired. Re-initializing on next request.");
+      throw new SessionExpiredError(
+        `Facebook rejected the session (HTTP ${res.status}).`
+      );
     }
 
     if (!res.ok) {
@@ -201,15 +232,43 @@ export class FacebookClient {
       text = text.slice(jsonStart);
     }
 
+    let json: unknown;
     try {
-      return JSON.parse(text);
+      json = JSON.parse(text);
     } catch {
       throw new Error(`Failed to parse GraphQL response: ${text.slice(0, 200)}`);
     }
+
+    // Facebook returns 200 with an error body when the auth token has rotated.
+    const errText = JSON.stringify((json as any)?.errors ?? "");
+    if (
+      /login|not logged in|www\.facebook\.com\/login|1357004|authentication/i.test(
+        errText
+      )
+    ) {
+      throw new SessionExpiredError(
+        "Facebook returned an authentication error in the response body."
+      );
+    }
+
+    return json;
   }
 
   async searchListings(params: SearchParams): Promise<SearchResult> {
-    const variables = buildSearchVariables(params);
+    const variables = buildSearchVariables({
+      query: params.query,
+      latitude: params.latitude,
+      longitude: params.longitude,
+      radiusKm: params.radiusKm,
+      minPrice: params.minPrice,
+      maxPrice: params.maxPrice,
+      category: params.category,
+      priceScale: params.priceScale,
+      daysSinceListed: params.daysSinceListed,
+      condition: params.condition,
+      limit: params.limit,
+      cursor: params.cursor,
+    });
     const data = await this.graphqlRequest(MARKETPLACE_SEARCH_DOC_ID, variables);
     return parseSearchResponse(data);
   }
